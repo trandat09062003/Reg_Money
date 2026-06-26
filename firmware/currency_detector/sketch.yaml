@@ -1,0 +1,5 @@
+profiles:
+  freenove_s3:
+    fqbn: esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=cdc,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=16M,PartitionScheme=huge_app,PSRAM=opi,JTAGAdapter=default,ZigbeeMode=default
+
+default_profile: freenove_s3

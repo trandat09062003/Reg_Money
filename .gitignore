@@ -1,0 +1,22 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+venv/
+.vscode/
+.idea/
+
+# Dataset / archive (upload len Edge Impulse, khong can trong repo)
+dataset*/
+data/raw/
+*.zip
+*.rar
+*.7z
+
+# Build cache Arduino
+build/
+*.elf
+*.bin
+
+# WiFi config local (neu tao file rieng)
+firmware/collect_images/wifi_config.h

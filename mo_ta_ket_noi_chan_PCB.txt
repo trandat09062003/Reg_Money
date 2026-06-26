@@ -1,0 +1,77 @@
+MÔ TẢ KẾT NỐI CHÂN (PIN MAPPING)
+(Dựa trên sơ đồ nguyên lý dự án)
+
+---------------------------------------------------------
+1. VI ĐIỀU KHIỂN CHÍNH: ESP32-S3 (U2)
+---------------------------------------------------------
+- GPIO3  <---> BAT_ADC (Đọc điện áp pin qua cầu phân áp R7=100k, R8=100k)
+- GPIO4  <---> RST_SIM (Reset pin of SIM module)
+- GPIO5  <---> NetLabel97 (Signal to SIM module)
+- GPIO6  <---> NetLabel98 (Signal to SIM module)
+- GPIO45 <---> TX_SIM (ESP32 TX to SIM RX)
+- GPIO46 <---> RX_SIM (ESP32 RX from SIM TX)
+- GPIO16 <---> LINK_TX (Chân truyền dữ liệu sang Arduino. Có đi qua mạch phân áp 1k/2k tạo thành đường LINK_RX)
+- GPIO21 <---> J2S_DIN / I2S_DIN (Đường dữ liệu âm thanh I2S Data in cho DAC)
+- GPIO39 <---> GPS_RX (Chân RX giao tiếp UART với Module GPS)
+- GPIO40 <---> GPS_TX (Chân TX giao tiếp UART với Module GPS)
+- GPIO41 <---> I2S_LRCLK (Xung nhịp L/R của chuẩn I2S cho DAC)
+- GPIO42 <---> I2S_BCLK (Xung nhịp Bit Clock của chuẩn I2S cho DAC)
+- 5V     <---> Nguồn +5V từ mạch quản lý nguồn IP5306
+- 3V3    <---> Nguồn 3.3V (Nguồn ra từ LDO nội bộ hoặc LDO ngoài cấp cho mạch)
+- GND    <---> Mass toàn mạch
+
+---------------------------------------------------------
+2. VI ĐIỀU KHIỂN PHỤ: ARDUINO NANO (U3)
+---------------------------------------------------------
+- D0/TX  <---> LINK_RX (Chân nhận dữ liệu mức logic thấp từ mạch phân áp của ESP32)
+- D1/RX  <---> LINK_TX (Chân kết nối với đường truyền của ESP32)
+- D2     <---> SR04_TRIG (Chân xuất xung Trigger cho cảm biến siêu âm SR04T)
+- D3     <---> SR04_ECHO (Chân nhận xung Echo từ cảm biến siêu âm SR04T)
+- D4     <---> LED_SOS (Chân xuất tín hiệu điều khiển đèn LED báo động SOS)
+- D5     <---> BTN_SOS (Chân đọc tín hiệu nút nhấn báo động SOS)
+- 5V     <---> Nguồn +5V
+- GND    <---> Mass toàn mạch
+
+---------------------------------------------------------
+3. MẠCH QUẢN LÝ NGUỒN: IP5306 (U1)
+---------------------------------------------------------
+- VIN    <---> VUSB (Nguồn vào 5V từ cổng USB Type-C)
+- BAT    <---> BAT_V (Kết nối vào cực dương của Pin / Battery)
+- VOUT   <---> +5 (Nguồn đầu ra 5V cấp cho toàn bộ hệ thống)
+- KEY    <---> BT1 (Nút nhấn kích hoạt nguồn / xem dung lượng pin)
+- LED1~4 <---> Cụm 4 đèn LED hiển thị mức dung lượng pin
+- GND    <---> Mass
+
+---------------------------------------------------------
+4. KẾT NỐI CÁC MODULE NGOẠI VI
+---------------------------------------------------------
+* Module Âm thanh DAC (MAX98357A):
+  - Chân 1 (I2S_LRCLK) -> Nối ESP32 GPIO41
+  - Chân 2 (I2S_BCLK)  -> Nối ESP32 GPIO42
+  - Chân 3 (I2S_DIN)   -> Nối ESP32 GPIO21 (Ký hiệu J2S_DIN)
+  - Chân 6, 7          -> GND và Nguồn +5V
+
+* Module Giao tiếp SIM:
+  - Chân RST_SIM       -> Nối ESP32 GPIO4
+  - Chân RX_SIM        -> Nối ESP32 GPIO14
+  - Chân TX_SIM        -> Nối ESP32 GPIO10
+  - Cấp nguồn          -> Nguồn +5V, GND
+
+* Module Định vị GPS:
+  - Chân GPS_RX        -> Nối ESP32 GPIO39
+  - Chân GPS_TX        -> Nối ESP32 GPIO40
+  - Cấp nguồn          -> Nguồn +5V, GND
+
+* Cảm biến siêu âm (SR04T):
+  - Chân TRIG          -> Nối Arduino D2
+  - Chân ECHO          -> Nối Arduino D3
+  - Cấp nguồn          -> Nguồn 3V3, GND
+
+* Cổng nguồn USB Type-C (J1):
+  - VBUS               -> Đường VUSB (Vào IP5306)
+  - CC1, CC2           -> Nối GND qua điện trở 5.1k (R6) để nhận cáp Type-C
+  - GND, SHIELD        -> Mass
+
+* Phím nhấn & Đèn SOS:
+  - Nút nhấn SOS (BT2) nối mass qua chân báo hiệu BTN_SOS1 (Đi vào D5 của Arduino).
+  - Đèn LED SOS đỏ (L2) điều khiển bằng chân LED_SOS (Từ D4 của Arduino) qua trở 330R.
